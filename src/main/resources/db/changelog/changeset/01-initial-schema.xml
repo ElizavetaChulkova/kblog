@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+
+    <preConditions onFail="MARK_RAN">
+        <not>
+            <tableExists tableName="users"/>
+            <tableExists tableName="posts"/>
+            <tableExists tableName="tags"/>
+            <tableExists tableName="posts_tags"/>
+            <tableExists tableName="comments"/>
+            <tableExists tableName="likes"/>
+        </not>
+    </preConditions>
+    <changeSet id="1" author="LizaKazak">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="users"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="users">
+            <column name="id" type="BIGSERIAL" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="email" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="password_hash" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="role" type="VARCHAR(20)" defaultValueComputed="USER">
+                <constraints nullable="false" checkConstraint="role in ('USER', 'ADMIN')"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="is_active" type="BOOLEAN" defaultValueComputed="TRUE">
+            </column>
+        </createTable>
+
+        <createIndex tableName="users" indexName="idx_users_email">
+            <column name="email"/>
+        </createIndex>
+        <createIndex tableName="users" indexName="idx_users_username">
+            <column name="username"/>
+        </createIndex>
+        <createIndex tableName="users" indexName="idx_users_created_at">
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="2" author="LizaKazak">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="posts"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="posts">
+            <column name="id" type="BIGSERIAL" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="author_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_posts_author"
+                             references="users(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="slug" type="VARCHAR(300)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="DRAFT">
+                <constraints nullable="false" checkConstraint="status in ('DRAFT', 'PUBLISHED', 'ARCHIVED')"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="published_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <createIndex tableName="posts" indexName="idx_posts_author">
+            <column name="author_id"/>
+        </createIndex>
+
+        <createIndex tableName="posts" indexName="idx_posts_slug">
+            <column name="slug"/>
+        </createIndex>
+
+        <createIndex tableName="posts" indexName="idx_posts_status">
+            <column name="status"/>
+        </createIndex>
+
+        <createIndex tableName="posts" indexName="idx_posts_published_at">
+            <column name="published_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="3" author="LizaKazak">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="tags"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="tags">
+            <column name="id" type="BIGSERIAL" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="slug" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="tags" indexName="idx_tags_name">
+            <column name="name"/>
+        </createIndex>
+
+        <createIndex tableName="tags" indexName="idx_tags_slug">
+            <column name="slug"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="4" author="LizaKazak">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="posts_tags"/>
+            </not>
+        </preConditions>
+        <createTable tableName="post_tags">
+            <column name="post_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_posts"
+                             references="posts(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="tag_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_tags"
+                             references="tags(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey tableName="post_tags" columnNames="post_id, tag_id"
+                       constraintName="pk_post_tags"/>
+
+        <createIndex tableName="post_tags" indexName="idx_post_tags_post_id">
+            <column name="post_id"/>
+        </createIndex>
+
+        <createIndex tableName="post_tags" indexName="idx_post_tags_tag_id">
+            <column name="tag_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="5" author="LizaKazak">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="comments"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="comments">
+            <column name="id" type="BIGSERIAL" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="content" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="post_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_comments_post_id"
+                             references="posts(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_comments_user_id"
+                             references="users(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="parent_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_comments_parent_id"
+                             references="comments(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="comments" indexName="idx_comments_post">
+            <column name="post_id"/>
+        </createIndex>
+
+        <createIndex tableName="comments" indexName="idx_comments_user">
+            <column name="user_id"/>
+        </createIndex>
+
+        <createIndex tableName="comments" indexName="idx_comments_parent">
+            <column name="parent_id"/>
+        </createIndex>
+
+        <createIndex tableName="comments" indexName="idx_comments_created_at">
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="6" author="LizaKazak">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="likes"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="likes">
+            <column name="id" type="BIGSERIAL" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="post_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_likes_post_id"
+                             references="posts(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_likes_user_id"
+                             references="users(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="comment_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_likes_comment_id"
+                             references="comments(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="type" type="VARCHAR(10)">
+                <constraints nullable="false" checkConstraint="type in ('LIKE', 'DISLIKE')"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint tableName="likes" columnNames="user_id, post_id, comment_id"/>
+
+        <createIndex tableName="likes" indexName="idx_likes_post">
+            <column name="post_id"/>
+        </createIndex>
+
+        <createIndex tableName="likes" indexName="idx_likes_user">
+            <column name="user_id"/>
+        </createIndex>
+
+        <createIndex tableName="likes" indexName="idx_likes_comment">
+            <column name="comment_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
