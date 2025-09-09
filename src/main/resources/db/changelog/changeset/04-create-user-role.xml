@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+
+    <changeSet id="002-create-user-roles-table" author="LizaKazak">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="user_roles"/>
+            </not>
+        </preConditions>
+
+        <comment>Create user_roles junction table for user roles mapping</comment>
+
+        <createTable tableName="user_roles">
+            <column name="user_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="role" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey
+            tableName="user_roles"
+            columnNames="user_id, role"
+            constraintName="pk_user_roles"/>
+
+        <addForeignKeyConstraint
+            baseTableName="user_roles"
+            baseColumnNames="user_id"
+            referencedTableName="users"
+            referencedColumnNames="id"
+            constraintName="fk_user_roles_user"
+            onDelete="CASCADE"
+            onUpdate="CASCADE"/>
+
+        <createIndex
+            tableName="user_roles"
+            indexName="idx_user_roles_user_id">
+            <column name="user_id"/>
+        </createIndex>
+
+        <createIndex
+            tableName="user_roles"
+            indexName="idx_user_roles_role">
+            <column name="role"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="user_roles" cascadeConstraints="true"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

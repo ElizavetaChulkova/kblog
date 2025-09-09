@@ -12,6 +12,8 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+      types:
+        jsonb: com.vladmihalcea.hibernate.type.json.JsonType
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/changelog-master.xml
