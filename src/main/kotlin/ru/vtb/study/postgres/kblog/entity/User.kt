@@ -27,10 +27,11 @@ data class User(
     @Column(name = "password_hash", nullable = false, length = 255)
     val passwordHash: String,
 
-    @ElementCollection(fetch = FetchType.EAGER)
+    @ElementCollection(fetch = FetchType.EAGER, targetClass = UserRole::class)
     @CollectionTable(name = "user_roles", joinColumns = [JoinColumn(name = "user_id")])
+    @Enumerated(EnumType.STRING)
     @Column(name = "role")
-    val roles: Set<String> = setOf("ROLE_USER"),
+    val roles: Set<UserRole> = setOf(UserRole.USER),
 
     @Column(name = "created_at", nullable = false, updatable = false)
     val createdAt: ZonedDateTime = ZonedDateTime.now(),
@@ -61,9 +62,9 @@ data class User(
     }
 
     override fun getAuthorities(): Collection<GrantedAuthority> {
-        return roles.map { SimpleGrantedAuthority(it) }
+        return roles.map { SimpleGrantedAuthority(it.name) }
     }
 
     override fun getPassword(): String = passwordHash
-    override fun getUsername(): String = username
+    override fun getUsername(): String = login
 }

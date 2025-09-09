@@ -20,11 +20,6 @@ data class Post(
     @Column(columnDefinition = "TEXT", nullable = false)
     var content: String,
 
-    @NotBlank
-    @Size(max = 300)
-    @Column(nullable = false, unique = true, length = 300)
-    val slug: String,
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "author_id", nullable = false)
     val author: User,

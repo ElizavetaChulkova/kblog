@@ -24,9 +24,6 @@
             </column>
             <column name="password_hash" type="VARCHAR(255)">
             </column>
-            <column name="role" type="VARCHAR(20)" defaultValueComputed="USER">
-                <constraints nullable="false" checkConstraint="role in ('USER', 'ADMIN')"/>
-            </column>
             <column name="created_at" type="TIMESTAMPTZ" defaultValueComputed="CURRENT_TIMESTAMP">
                 <constraints nullable="false"/>
             </column>
@@ -69,9 +66,6 @@
                              references="users(id)"
                              deleteCascade="true"/>
             </column>
-            <column name="slug" type="VARCHAR(300)">
-                <constraints nullable="false" unique="true"/>
-            </column>
             <column name="status" type="VARCHAR(20)" defaultValue="DRAFT">
                 <constraints nullable="false" checkConstraint="status in ('DRAFT', 'PUBLISHED', 'ARCHIVED')"/>
             </column>
@@ -84,10 +78,6 @@
 
         <createIndex tableName="posts" indexName="idx_posts_author">
             <column name="author_id"/>
-        </createIndex>
-
-        <createIndex tableName="posts" indexName="idx_posts_slug">
-            <column name="slug"/>
         </createIndex>
 
         <createIndex tableName="posts" indexName="idx_posts_status">
